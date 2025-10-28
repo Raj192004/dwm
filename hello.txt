@@ -1,0 +1,378 @@
+///Implementation of any one classifier using java/py(naive bayes)////
+import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score, classification_report
+iris = load_iris()
+X, y = iris.data, iris.target
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+nb = GaussianNB()
+nb.fit(X_train, y_train)
+y_pred = nb.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+//////////KNeighborsClassifier/////////////
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+# Step 2: Load the dataset
+iris = load_iris()
+X = iris.data        # Features
+y = iris.target      # Labels
+
+# Step 3: Split the data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Step 4: Initialize the KNN classifier
+knn = KNeighborsClassifier(n_neighbors=3)  # k = 3
+
+# Step 5: Train the classifier
+knn.fit(X_train, y_train)
+
+# Step 6: Make predictions
+y_pred = knn.predict(X_test)
+
+# Step 7: Evaluate the classifier
+accuracy = accuracy_score(y_test, y_pred)
+print(f"Accuracy: {accuracy*100:.2f}%")
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+# Step 8: Test with a new sample
+sample = [[5.1, 3.5, 1.4, 0.2]]  # Example features
+prediction = knn.predict(sample)
+print(f"Predicted class for {sample}: {iris.target_names[prediction][0]}")
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/////Implementation of any one clustering algo using java/py(k-means)////
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+X, y = make_blobs(n_samples=300, centers=3, cluster_std=0.60, random_state=0)
+kmeans = KMeans(n_clusters=3, random_state=0)
+kmeans.fit(X)
+centers = kmeans.cluster_centers_
+labels = kmeans.labels_
+plt.scatter(X[:, 0], X[:, 1], c=labels, cmap='viridis', s=30)
+plt.scatter(centers[:, 0], centers[:, 1], c='red', marker='X', s=200, label="Centroids")
+plt.legend()
+plt.title("K-Means Clustering")
+plt.show()
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/////Implement classifier using open source tool{WEKA}//
+steps:1. Open WEKA → Click on Explorer.
+2. Load dataset:
+o Go to the Preprocess tab.
+o Click Open file → Choose iris.arff (or any .arff/.csv dataset).
+3. Choose Classifier:
+o Switch to the Classify tab.
+o Click Choose → bayes → NaiveBayes.
+4. Set Evaluation Method:
+o Choose Cross-validation (10-fold) or Percentage split (e.g., 70%
+train, 30% test).
+5. Run:
+o Click Start.
+o You’ll see:
+▪ Accuracy
+▪ Confusion Matrix
+▪ Precision, Recall, F-Measure
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+////Implement clustering algo using open source{WEKA}//
+steps: 1. Open WEKA → Click on Explorer.
+2. Load dataset:
+o Go to the Preprocess tab.
+o Click Open file → Choose iris.arff (or any .arff/.csv dataset).
+3. Choose Classifier:
+o Switch to the Cluster tab.
+o Click Choose → SimpleKmeans.
+4. Set Evaluation Method:
+o Choose Cross-validation (10-fold) or Percentage split (e.g., 70%
+train, 30% test).
+5. Run:
+o Click Start.
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+/////EXP2: a) Implement all the dimension table and fact table based on case study//
+#Step 1: Create a Database
+
+CREATE DATABASE sales_dw;
+USE sales_dw;
+
+#Step 2: Create Dimension Tables
+
+#Product Dimension
+CREATE TABLE dim_product (
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    category VARCHAR(50),
+    brand VARCHAR(50)
+);
+
+#Customer Dimension
+CREATE TABLE dim_customer (
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    gender VARCHAR(10),
+    city VARCHAR(50)
+);
+
+#Store Dimension
+CREATE TABLE dim_store (
+    store_id INT PRIMARY KEY,
+    store_name VARCHAR(100),
+    location VARCHAR(50),
+    manager_name VARCHAR(100)
+);
+
+#Time Dimension
+CREATE TABLE dim_time (
+    time_id INT PRIMARY KEY,
+    date DATE,
+    month VARCHAR(20),
+    quarter VARCHAR(10),
+    year INT
+);
+
+#Step 3: Create the Fact Table
+
+CREATE TABLE fact_sales (
+    sale_id INT PRIMARY KEY,
+    product_id INT,
+    customer_id INT,
+    store_id INT,
+    time_id INT,
+    quantity_sold INT,
+    total_amount DECIMAL(10,2),
+    FOREIGN KEY (product_id) REFERENCES dim_product(product_id),
+    FOREIGN KEY (customer_id) REFERENCES dim_customer(customer_id),
+    FOREIGN KEY (store_id) REFERENCES dim_store(store_id),
+    FOREIGN KEY (time_id) REFERENCES dim_time(time_id)
+);
+
+#Step 4: Insert Sample Data (only 2 data given, add more yourself)
+
+INSERT INTO dim_product VALUES
+(1, 'Laptop', 'Electronics', 'HP'),
+(2, 'Smartphone', 'Electronics', 'Samsung');
+
+INSERT INTO dim_customer VALUES
+(1, 'Amit', 'Male', 'Mumbai'),
+(2, 'Riya', 'Female', 'Pune');
+
+INSERT INTO dim_store VALUES
+(1, 'Tech World', 'Mumbai', 'Suresh'),
+(2, 'Gadget Hub', 'Pune', 'Neha');
+
+INSERT INTO dim_time VALUES
+(1, '2024-05-12', 'May', 'Q2', 2024),
+(2, '2024-06-14', 'June', 'Q2', 2024);
+
+INSERT INTO fact_sales VALUES
+(1, 1, 1, 1, 1, 2, 120000.00),
+(2, 2, 2, 2, 2, 1, 35000.00);
+
+#Step 5: Display Database
+
+SELECT * FROM fact_sales;
+
+/////b) OLAP operations Slice,Dice,Rollup,Drilldown,Pivot/////
+
+-- OLAP Operations on Star Schema (sales_dw)
+
+-- 1. SLICE
+SELECT 
+f.sale_id, p.product_name, c.customer_name, s.store_name, t.month, f.total_amount
+FROM fact_sales f
+JOIN dim_product p ON f.product_id = p.product_id
+JOIN dim_customer c ON f.customer_id = c.customer_id
+JOIN dim_store s ON f.store_id = s.store_id
+JOIN dim_time t ON f.time_id = t.time_id
+WHERE t.month = 'May';
+
+
+-- 2. DICE
+SELECT 
+p.category, c.city, t.quarter, t.year, f.total_amount
+FROM fact_sales f
+JOIN dim_product p ON f.product_id = p.product_id
+JOIN dim_customer c ON f.customer_id = c.customer_id
+JOIN dim_store s ON f.store_id = s.store_id
+JOIN dim_time t ON f.time_id = t.time_id
+WHERE p.category = 'Electronics'
+AND c.city = 'Mumbai'
+AND t.quarter = 'Q2'
+AND t.year = 2024;
+
+
+-- 3. ROLL-UP (Yearly total)
+SELECT 
+t.year, 
+SUM(f.total_amount) AS total_sales
+FROM fact_sales f
+JOIN dim_time t ON f.time_id = t.time_id
+GROUP BY t.year;
+
+
+-- 3.1. ROLL-UP (Monthly total per year)
+SELECT 
+t.year, t.month, 
+SUM(f.total_amount) AS monthly_sales
+FROM fact_sales f
+JOIN dim_time t ON f.time_id = t.time_id
+GROUP BY t.year, t.month
+ORDER BY t.year, t.month;
+
+
+-- 4. DRILL-DOWN (Year → Quarter → Month)
+SELECT 
+t.year, t.quarter, t.month, 
+SUM(f.total_amount) AS total_sales
+FROM fact_sales f
+JOIN dim_time t ON f.time_id = t.time_id
+GROUP BY t.year, t.quarter, t.month
+ORDER BY t.year, t.quarter, t.month;
+
+
+-- 5. PIVOT (Product vs Year)
+SELECT 
+p.product_name,
+SUM(CASE WHEN t.year = 2024 THEN f.total_amount ELSE 0 END) AS Sales_2024,
+SUM(CASE WHEN t.year = 2025 THEN f.total_amount ELSE 0 END) AS Sales_2025
+FROM fact_sales f
+JOIN dim_product p ON f.product_id = p.product_id
+JOIN dim_time t ON f.time_id = t.time_id
+GROUP BY p.product_name;
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+CREATE DATABASE football_easy;
+USE football_easy;
+
+
+CREATE TABLE Dim_Player (
+  player_id INT PRIMARY KEY AUTO_INCREMENT,
+  player_name VARCHAR(50),
+  position VARCHAR(20)
+);
+
+CREATE TABLE Dim_Team (
+  team_id INT PRIMARY KEY AUTO_INCREMENT,
+  team_name VARCHAR(50)
+);
+
+CREATE TABLE Dim_Match (
+  match_id INT PRIMARY KEY AUTO_INCREMENT,
+  match_date DATE,
+  tournament VARCHAR(50)
+);
+
+
+
+CREATE TABLE Match_Fact (
+  fact_id INT PRIMARY KEY AUTO_INCREMENT,
+  match_id INT,
+  team_id INT,
+  player_id INT,
+  goals INT,
+  assists INT,
+  FOREIGN KEY (match_id) REFERENCES Dim_Match(match_id),
+  FOREIGN KEY (team_id) REFERENCES Dim_Team(team_id),
+  FOREIGN KEY (player_id) REFERENCES Dim_Player(player_id)
+);
+
+
+INSERT INTO Dim_Player (player_name, position)
+VALUES ('Messi', 'Forward'), ('Neymar', 'Forward');
+
+INSERT INTO Dim_Team (team_name)
+VALUES ('FC Barcelona'), ('PSG');
+
+INSERT INTO Dim_Match (match_date, tournament)
+VALUES ('2025-07-01', 'La Liga'), ('2025-07-05', 'Champions League');
+
+INSERT INTO Match_Fact (match_id, team_id, player_id, goals, assists)
+VALUES 
+(1, 1, 1, 2, 1),
+(1, 1, 2, 1, 0),
+(2, 2, 2, 3, 2);
+
+
+
+Simple Queries
+
+SELECT p.player_name, SUM(f.goals) AS total_goals
+FROM Match_Fact f
+JOIN Dim_Player p ON f.player_id = p.player_id
+GROUP BY p.player_name;
+
+
+SNOWFLAKE
+
+CREATE TABLE Dim_Country (
+  country_id INT PRIMARY KEY AUTO_INCREMENT,
+  country_name VARCHAR(50)
+);
+
+CREATE TABLE Dim_Team_Snow (
+  team_id INT PRIMARY KEY AUTO_INCREMENT,
+  team_name VARCHAR(50),
+  country_id INT,
+  FOREIGN KEY (country_id) REFERENCES Dim_Country(country_id)
+);
+
+
+ROLL UP
+SELECT 
+  t.team_name, 
+  SUM(f.goals) AS total_goals
+FROM Match_Fact f
+JOIN Dim_Team t ON f.team_id = t.team_id
+GROUP BY t.team_name WITH ROLLUP;
+
+
+DRILL DOWN
+SELECT 
+  YEAR(m.match_date) AS year,
+  MONTH(m.match_date) AS month,
+  SUM(f.goals) AS total_goals
+FROM Match_Fact f
+JOIN Dim_Match m ON f.match_id = m.match_id
+GROUP BY YEAR(m.match_date), MONTH(m.match_date);
+
+
+SLICE
+SELECT p.player_name, f.goals
+FROM Match_Fact f
+JOIN Dim_Player p ON f.player_id = p.player_id
+JOIN Dim_Match m ON f.match_id = m.match_id
+WHERE m.tournament = 'La Liga';
+
+
+DICE
+SELECT p.player_name, t.team_name, f.goals
+FROM Match_Fact f
+JOIN Dim_Player p ON f.player_id = p.player_id
+JOIN Dim_Team t ON f.team_id = t.team_id
+JOIN Dim_Match m ON f.match_id = m.match_id
+WHERE t.team_name = 'FC Barcelona' AND m.tournament = 'La Liga';
+
+
+PIVOT
+
+SELECT 
+  p.player_name,
+  SUM(CASE WHEN f.goals > 0 THEN 1 ELSE 0 END) AS matches_with_goal,
+  SUM(f.assists) AS total_assists
+FROM Match_Fact f
+JOIN Dim_Player p ON f.player_id = p.player_id
+GROUP BY p.player_name;
